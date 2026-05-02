@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Results - Dead Stock Detection</title>
+	<style>
+		body { font-family: Arial, sans-serif; margin: 24px; }
+		.container { max-width: 95%; margin: 0 auto; }
+		table { width: 100%; border-collapse: collapse; }
+		th, td { border: 1px solid #ddd; padding: 8px; font-size: 14px; }
+		th { background: #f3f4f6; position: sticky; top: 0; }
+		.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+		.back { text-decoration: none; color: white; background: #555; padding: 8px 12px; border-radius: 6px; }
+	</style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h3>Products: {{ results.total_products }} | NDS: {{ results.nds_count }} | PDS: {{ results.pds_count }} | DS: {{ results.ds_count }} | UNKNOWN: {{ results.unknown_count }}</h3>
+            <a class="back" href="{{ url_for('upload_form') }}">Back</a>
+        </div>
+        <div style="overflow:auto; max-height: 75vh;">
+            <table>
+                <thead>
+                    <tr>
+                        {% for c in results.columns %}
+                            <th>{{ c }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in results.data %}
+                        <tr>
+                            {% for c in results.columns %}
+                                <td>{{ row[c] }}</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
+
+

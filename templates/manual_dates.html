@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enter Buy/Expiry Dates</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 24px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 8px; font-size: 14px; }
+        th { background: #f3f4f6; position: sticky; top: 0; }
+        .row { display: flex; gap: 12px; margin-bottom: 12px; }
+        .card { border: 1px solid #eee; padding: 12px; border-radius: 8px; background: #fafafa; }
+        .actions { margin-top: 16px; }
+        button { padding: 10px 16px; background: #2ecc71; border: none; color: white; border-radius: 6px; cursor: pointer; }
+        .back { text-decoration: none; color: white; background: #555; padding: 8px 12px; border-radius: 6px; }
+        input[type=date] { padding: 6px 8px; }
+        input[type=number] { width: 100px; }
+        .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    </style>
+    <script>
+        function fillDates(deltaBuy=0, deltaExpiry=90) {
+            const today = new Date();
+            const buyDate = new Date(today);
+            buyDate.setDate(buyDate.getDate() - deltaBuy);
+            const expiryDate = new Date(today);
+            expiryDate.setDate(expiryDate.getDate() + deltaExpiry);
+
+            const buyIso = buyDate.toISOString().slice(0,10);
+            const expIso = expiryDate.toISOString().slice(0,10);
+
+            document.querySelectorAll('input[name^="buy_date_"]').forEach(i => i.value = buyIso);
+            document.querySelectorAll('input[name^="expiry_date_"]').forEach(i => i.value = expIso);
+        }
+    </script>
+    </head>
+<body>
+    <div class="container">
+        <div class="row" style="justify-content: space-between; align-items: center;">
+            <h2>Enter Buy and Expiry Dates ({{ product_count }} products)</h2>
+            <a class="back" href="{{ url_for('upload_form') }}">Back</a>
+        </div>
+
+        <form action="{{ url_for('add_manual_dates') }}" method="post">
+            <div class="card">
+                <h4>Global Settings</h4>
+                <div class="grid">
+                    <label>Current Date: <input type="date" name="current_date" value="{{ now.strftime('%Y-%m-%d') }}" /></label>
+                    <div>
+                        <div>ARL thresholds (days)</div>
+                        <label>a: <input type="number" name="arl_a" step="1" value="30" /></label>
+                        <label>b: <input type="number" name="arl_b" step="1" value="90" /></label>
+                    </div>
+                    <div>
+                        <div>IM thresholds (turnover)</div>
+                        <label>c: <input type="number" name="im_c" step="0.1" value="2" /></label>
+                        <label>d: <input type="number" name="im_d" step="0.1" value="6" /></label>
+                    </div>
+                    <div>
+                        <div>IL thresholds (units)</div>
+                        <label>e: <input type="number" name="il_e" step="1" value="10" /></label>
+                        <label>f: <input type="number" name="il_f" step="1" value="50" /></label>
+                    </div>
+                </div>
+                <div class="actions" style="margin-top:8px;">
+                    <button type="button" onclick="fillDates(0, 90)">Auto-fill: today + 90 days</button>
+                    <button type="button" onclick="fillDates(30, 60)">Auto-fill: buy 30d ago, expiry +60d</button>
+                </div>
+            </div>
+
+            <div style="overflow:auto; max-height: 60vh; margin-top: 12px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product ID</th>
+                            <th>Product Name</th>
+                            <th>Buy Date</th>
+                            <th>Expiry Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in products %}
+                        <tr>
+                            <td>{{ p['product_id'] }}</td>
+                            <td>{{ p['product_name'] }}</td>
+                            <td><input type="date" name="buy_date_{{ p['product_id'] }}" /></td>
+                            <td><input type="date" name="expiry_date_{{ p['product_id'] }}" /></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="actions">
+                <button type="submit">Process with Dates</button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
+
+
+
